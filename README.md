@@ -1,124 +1,222 @@
-# PulseTrace — AI Service Observability
+# PulseTrace 🔍
+### Lightweight API Observability & Diagnostics Service
 
-A compact FastAPI backend challenge demonstrating a deterministic AI-style business workflow, structured JSON logging, request correlation IDs, latency and error metrics, and basic health monitoring.
+**Make API behaviour visible. Trace failures. Understand performance.**
 
-## Why a mock workflow?
+PulseTrace is a Python-based API observability service designed to make application behaviour easier to inspect and debug.
 
-The support-ticket workflow uses deterministic mock data so the core demonstration remains repeatable and does not depend on an external LLM key, network availability, or rate limits. The workflow boundary can later be replaced with an LLM call while preserving the surrounding instrumentation.
+Built with FastAPI, it focuses on structured logging, request correlation, health monitoring, and Prometheus-compatible metrics — providing a foundation for diagnosing API failures and understanding service performance.
 
-## Architecture
+---
+
+## ✨ Key Features
+
+- **Structured JSON Logging:** Capture application events in a consistent, machine-readable format.
+- **Request Correlation IDs:** Associate requests with their corresponding logs to simplify troubleshooting.
+- **Health Checks:** Expose service health information for operational monitoring.
+- **Metrics Collection:** Track request counts, HTTP response statuses, validation errors, and latency histograms.
+- **Prometheus-Compatible Metrics:** Make application metrics accessible to compatible monitoring tools.
+- **Automated Testing:** Validate API behaviour, error handling, correlation IDs, and metrics using pytest.
+
+---
+
+## 🏗️ Architecture
+
+PulseTrace follows a lightweight API observability workflow.
+
+```mermaid
+flowchart TD
+    A[Incoming API Request] --> B[FastAPI Application]
+    B --> C[Request Correlation]
+    C --> D[Request Processing]
+    D --> E[Response / Error Handling]
+
+    C --> F[Structured JSON Logging]
+    D --> G[Request Metrics]
+    E --> G
+
+    F --> H[Application Diagnostics]
+    G --> I[Metrics Endpoint]
+    H --> J[Debugging & Troubleshooting]
+    I --> K[Prometheus-Compatible Monitoring]
+```
+
+### Request lifecycle
+
+1. An incoming request enters the FastAPI application.
+2. Request correlation information is associated with the request.
+3. Application activity and relevant errors are captured.
+4. Structured logs provide traceable diagnostic information.
+5. Request metrics capture response status, counts, and latency.
+6. Health and metrics endpoints expose operational information.
+
+---
+
+## 🧰 Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python, FastAPI |
+| API | REST, HTTP |
+| Logging | Structured JSON Logging |
+| Observability | Prometheus-compatible Metrics |
+| Testing | pytest |
+| Development | Git, GitHub |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python 3.10+
+- pip
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone <YOUR_PULSETRACE_REPOSITORY_URL>
+cd <YOUR_REPOSITORY_DIRECTORY>
+```
+
+### 2. Create a virtual environment
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Start the application
+
+Use the actual FastAPI application module in your repository:
+
+```bash
+uvicorn <module_name>:app --reload
+```
+
+The application will be available at:
+
+- API: `http://127.0.0.1:8000`
+- Interactive API documentation: `http://127.0.0.1:8000/docs`
+
+---
+
+## 🧪 Testing
+
+PulseTrace includes automated tests for important application behaviours.
+
+Run the test suite:
+
+```bash
+pytest -v
+```
+
+The current test suite covers:
+
+| Test Area | Purpose |
+|---|---|
+| Health checks | Verify service availability |
+| Valid requests | Validate normal API behaviour |
+| HTTP 422 handling | Check validation-error responses |
+| Correlation IDs | Verify request traceability |
+| Metrics | Validate metric collection and exposure |
+
+**Current reported test result:** 4 passing pytest tests.
+
+---
+
+## 📊 Observability Capabilities
+
+| Capability | What it helps investigate |
+|---|---|
+| Request counts | API traffic and request volume |
+| HTTP status codes | Successful and failed requests |
+| Validation errors | Invalid or malformed requests |
+| Latency histograms | Request response-time behaviour |
+| Correlation IDs | Request-level troubleshooting |
+| Structured logs | Application events and failures |
+
+---
+
+## 🖼️ Screenshots & Demonstration
+
+Add screenshots from your actual running application here.
+
+Suggested repository structure:
 
 ```text
-Client
-  |
-  v
-FastAPI middleware
-  |-- X-Request-ID correlation
-  |-- request duration
-  |-- request/error counters
-  |-- structured completion log
-  v
-POST /ask
-  |
-  v
-Support-ticket summary workflow (mock data)
-  |
-  v
-JSON response
+assets/
+└── screenshots/
+    ├── api-docs.png
+    ├── health-check.png
+    ├── metrics-output.png
+    └── structured-logs.png
 ```
 
-## Endpoints
+When these screenshots are available, embed them below:
 
-- `GET /health` — liveness check.
-- `POST /ask` — runs the support workflow.
-- `GET /metrics` — Prometheus text exposition format.
+```markdown
+![API Documentation](assets/screenshots/api-docs.png)
 
-## Run locally
+![Health Check](assets/screenshots/health-check.png)
 
-Python 3.10+ is recommended.
+![Metrics Output](assets/screenshots/metrics-output.png)
 
-### Windows PowerShell
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-uvicorn app.main:app --reload
+![Structured Logs](assets/screenshots/structured-logs.png)
 ```
 
-If PowerShell blocks activation, run the environment's Python directly:
+---
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
-```
+## 🔮 Future Improvements
 
-Open the interactive API docs at `http://127.0.0.1:8000/docs`.
+Potential extensions for PulseTrace:
 
-## Demo commands
+- Persistent storage for observability events.
+- Distributed tracing across multiple services.
+- Dashboard-based visualization of latency and error trends.
+- Alerting for abnormal error rates.
+- Containerized deployment and monitoring integrations.
 
-### 1. Health
+These are potential enhancements, not claims about the current implementation.
 
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/health
-```
+---
 
-### 2. Successful business request
+## 🎯 Engineering Focus
 
-```powershell
-$headers = @{"X-Request-ID" = "demo-success-001"}
-$body = @{question = "Summarize open support tickets"} | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -Headers $headers -ContentType "application/json" -Body $body
-```
+PulseTrace explores a practical engineering question:
 
-Expected: HTTP 200, action `support_ticket_summary`, 3 open tickets, and the same request ID in the response header and body.
+> When an API request fails, can we understand what happened without guessing?
 
-### 3. Invalid request
+The project focuses on making application behaviour observable, debugging reproducible, and service health easier to understand.
 
-```powershell
-$headers = @{"X-Request-ID" = "demo-invalid-002"}
-$body = @{question = ""} | ConvertTo-Json
-try {
-    Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -Headers $headers -ContentType "application/json" -Body $body
-} catch {
-    $_.Exception.Response.StatusCode
-    $_.ErrorDetails.Message
-}
-```
+---
 
-Expected: HTTP 422 and a correlated validation error. FastAPI/Pydantic rejects the request before the route function runs; the validation exception handler and middleware make the failure visible.
+## 👨‍💻 Author
 
-### 4. Inspect metrics
+**Lejose Prinith**
 
-```powershell
-Invoke-WebRequest http://127.0.0.1:8000/metrics | Select-Object -ExpandProperty Content
-```
+Python Backend Engineer | Applied AI Engineer
 
-Look for `pulsetrace_http_requests_total`, `pulsetrace_http_client_errors_total`, and `pulsetrace_http_request_duration_seconds`.
+- GitHub: [@prinithlejose153-cmyk](https://github.com/prinithlejose153-cmyk)
+- LinkedIn: [Lejose Prinith](https://linkedin.com/in/lejose-prinith)
+- Email: [prinithlejose.153@gmail.com](mailto:prinithlejose.153@gmail.com)
 
-### 5. Run tests
+---
 
-```powershell
-python -m pytest -q
-```
-
-## Engineering improvement: request correlation IDs
-
-The middleware accepts an `X-Request-ID` supplied by the caller or generates a UUID when one is absent. It returns the ID in the response header, includes it in the JSON response from `/ask`, and attaches it to structured logs. This makes a specific request easier to follow across API output and application logs.
-
-A correlation ID is not distributed tracing. If the service later calls external services, OpenTelemetry trace/span IDs would provide richer parent-child timing and context.
-
-## Observability choices
-
-- **Structured logs:** one JSON object per event with timestamp, level, event, request ID, HTTP method/path/status, duration, and error type when relevant.
-- **Metrics:** request totals by method, route template, and status; latency histogram; separate 4xx and 5xx counters.
-- **Low-cardinality labels:** metric paths use FastAPI route templates where available rather than arbitrary IDs or query strings.
-- **Error semantics:** validation errors are client errors (422), not internal server errors. Unhandled server failures are logged as errors.
-- **Tradeoff:** in-process metrics are simple and quick to demonstrate, but a production deployment would need a scrape strategy, multi-worker aggregation considerations, retention, dashboards, and alerting.
-- **Limitations:** mock support data and deterministic logic demonstrate the instrumentation contract, not real LLM quality or provider latency.
-
-## Debugging narrative for the video
-
-Use a real observation from your run. One reproducible case is the empty-question request: the endpoint handler does not execute because request validation rejects it first. The validation log, HTTP 422, response correlation ID, and 4xx metric together show where the request failed. Explain that this was handled as an expected client-input error rather than counted as a 5xx server failure.
-
-Do not claim a measured performance improvement unless you actually measured one.
+*Built to explore reliable backend engineering, observability, and practical debugging.*
