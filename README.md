@@ -1,83 +1,69 @@
 # PulseTrace 🔍
 
-### API Observability & Diagnostics Service
+### Lightweight API Observability & Diagnostics Service
 
-**Trace every request. Understand every failure. Make backend behaviour observable.**
+**Make API behaviour visible. Trace failures. Understand performance.**
 
-PulseTrace is a lightweight Python-based observability service built with FastAPI to demonstrate practical backend monitoring, structured logging, request tracing, and performance diagnostics.
+PulseTrace is a Python-based API observability service built with FastAPI to make application behaviour easier to inspect, monitor and debug.
 
-It captures application behaviour through structured JSON logs, request correlation IDs, health checks, and Prometheus-compatible metrics — helping developers investigate API failures and understand service performance.
+It demonstrates how structured JSON logging, request correlation, health monitoring and Prometheus-compatible metrics can work together to provide visibility into API operations.
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3776AB?style=for-the-badge\&logo=python\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white](https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge\&logo=pytest\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Prometheus-Compatible-E6522C?style=for-the-badge&logo=prometheus&logoColor=white](https://img.shields.io/badge/Prometheus-Compatible-E6522C?style=for-the-badge\&logo=prometheus\&logoColor=white)" />
-\</p>
-
----
-
-## 📌 Project Overview
-
-Modern backend applications generate large amounts of operational information. When an API request fails, developers need more than an error message — they need enough context to understand what happened.
-
-PulseTrace explores this problem through a small, modular observability service.
-
-It focuses on three engineering concerns:
-
-- **Traceability:** Associate requests with structured diagnostic information.
-- **Performance visibility:** Capture request counts, response statuses, and latency.
-- **Reliability:** Expose health information and validate application behaviour through automated tests.
-
-The goal is to make backend failures easier to reproduce, investigate, and understand.
+The project focuses on capturing request-level diagnostic information, tracking service performance and making application failures easier to investigate.
 
 ---
 
 ## ✨ Key Features
 
-### 1. Structured Logging
+### 1. Structured JSON Logging
 
-- Produces structured JSON log records.
-- Captures application events in a machine-readable format.
-- Makes diagnostic information easier to inspect and process.
+- Captures application events in a consistent, machine-readable format.
+- Produces structured diagnostic information.
+- Makes logs easier to inspect and process.
 
-### 2. Request Correlation
+### 2. Request Correlation IDs
 
-- Associates requests with correlation IDs.
-- Helps connect individual requests with their corresponding diagnostic logs.
+- Associates incoming requests with correlation identifiers.
+- Connects request activity with corresponding diagnostic logs.
 - Simplifies request-level troubleshooting.
 
-### 3. Application Metrics
+### 3. Health Monitoring
 
-Tracks important API-level measurements:
+- Exposes service health information.
+- Supports basic operational monitoring.
+- Helps identify service availability issues.
+
+### 4. Request Metrics
+
+Tracks important API behaviour, including:
 
 - Total request counts.
-- HTTP response status codes.
-- Request validation errors.
+- HTTP response statuses.
+- Validation errors.
 - Request latency histograms.
-
-### 4. Health Monitoring
-
-- Provides health-check functionality.
-- Makes application availability easier to verify.
-- Supports basic operational diagnostics.
 
 ### 5. Prometheus-Compatible Metrics
 
-- Exposes application metrics through a compatible metrics endpoint.
-- Provides a foundation for integration with monitoring and visualization tools.
+- Exposes application metrics in a Prometheus-compatible format.
+- Provides a foundation for integration with monitoring tools.
+- Makes request performance and error behaviour easier to inspect.
 
 ### 6. Automated Testing
 
-- Uses pytest for application testing.
-- Covers successful requests and error handling.
-- Validates correlation IDs and metrics behaviour.
+The project includes pytest coverage for:
+
+- Health checks.
+- Normal API behaviour.
+- HTTP 422 validation responses.
+- Request correlation IDs.
+- Metrics collection and exposure.
 
 ---
 
 ## 🏗️ System Architecture
 
-PulseTrace follows a lightweight request-observability workflow.
+PulseTrace follows a lightweight observability workflow that captures request activity and exposes diagnostic information.
+
+### High-level architecture
 
 ```mermaid
 flowchart TD
@@ -86,71 +72,62 @@ flowchart TD
     B --> C["Request Correlation"]
     C --> D["Request Processing"]
 
-    D --> E["Response Handling"]
+    D --> E["Response / Error Handling"]
 
     C --> F["Structured JSON Logging"]
-    D --> G["Metrics Collection"]
+    D --> G["Request Metrics"]
     E --> G
 
-    F --> H["Diagnostic Logs"]
-    G --> I["Prometheus-Compatible Metrics"]
+    F --> H["Application Diagnostics"]
+    G --> I["Metrics Endpoint"]
 
-    H --> J["Troubleshooting"]
-    I --> K["Performance Monitoring"]
+    H --> J["Debugging & Troubleshooting"]
+    I --> K["Prometheus-Compatible Monitoring"]
 ```
 
-### Request Lifecycle
+### Request lifecycle
 
-1. A client sends an HTTP request to the FastAPI application.
+1. An incoming request enters the FastAPI application.
 2. Request correlation information is associated with the request.
-3. The application processes the request.
-4. Structured logs capture relevant application activity.
-5. Metrics record request counts, response statuses, validation errors, and latency.
+3. Application activity and relevant errors are captured.
+4. Structured logs provide traceable diagnostic information.
+5. Request metrics capture response status, counts and latency.
 6. Health and metrics endpoints expose operational information.
-7. Developers can use the collected information to investigate failures and performance issues.
+
+### Observability workflow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API as FastAPI
+    participant Logger as Structured Logger
+    participant Metrics as Metrics Collector
+    participant Monitor as Monitoring Tool
+
+    Client->>API: HTTP Request
+    API->>API: Associate Correlation ID
+    API->>Logger: Capture Request Context
+    API->>Metrics: Record Request Activity
+    API-->>Client: HTTP Response
+    API->>Logger: Record Completion / Error
+    API->>Metrics: Update Status and Latency
+    Monitor->>API: Request Metrics
+    API-->>Monitor: Prometheus-Compatible Metrics
+```
 
 ---
 
 ## 🧰 Technology Stack
 
-| Category             | Technologies            |
-| -------------------- | ----------------------- |
-| Programming Language | Python                  |
-| Backend Framework    | FastAPI                 |
-| ASGI Server          | Uvicorn                 |
-| Metrics              | Prometheus Client       |
-| Logging              | Structured JSON Logging |
-| Testing              | Pytest, HTTPX           |
-| API                  | REST, HTTP              |
-| Version Control      | Git, GitHub             |
-
-### Dependencies
-
-The project uses:
-
-- `fastapi` — API framework.
-- `uvicorn` — ASGI application server.
-- `prometheus-client` — Metrics instrumentation.
-- `pytest` — Automated testing.
-- `httpx` — HTTP client for API testing.
-
----
-
-## 📂 Project Structure
-
-```text
-pulsetrace-ai-observability/
-│
-├── app/
-│   └── Application source code
-│
-├── tests/
-│   └── Automated test suite
-│
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
+| Layer | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend Framework | FastAPI |
+| API Architecture | REST, HTTP |
+| Logging | Structured JSON Logging |
+| Observability | Prometheus-Compatible Metrics |
+| Testing | pytest |
+| Development Tools | Git, GitHub |
 
 ---
 
@@ -158,7 +135,7 @@ pulsetrace-ai-observability/
 
 ### Prerequisites
 
-- Python 3.10 or later
+- Python 3.10+
 - pip
 - Git
 
@@ -196,45 +173,37 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Run the application
+### 4. Start the application
 
-Start the FastAPI application using the actual application module:
+The repository contains the application code under `app/`.
+
+Locate the Python file that defines the FastAPI application instance (`app = FastAPI(...)`) and use its module path with Uvicorn.
+
+General command format:
 
 ```bash
-uvicorn <application_module>:app --reload
+uvicorn <module_path>:app --reload
 ```
 
-Replace `<application_module>` with the Python module containing the FastAPI `app` instance.
+Replace `<module_path>` with the actual module path in the repository.
 
-Once running, the application can be accessed locally:
+The default local API address is:
 
-| Resource     | URL                                                        |
-| ------------ | ---------------------------------------------------------- |
-| API Base URL | [http://127.0.0.1:8000](http://127.0.0.1:8000)             |
-| Swagger UI   | [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)   |
-| ReDoc        | [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc) |
+```text
+http://127.0.0.1:8000
+```
 
----
+Interactive API documentation, when enabled by the application:
 
-## 📊 Observability Capabilities
-
-| Metric / Capability | Engineering Purpose                         |
-| ------------------- | ------------------------------------------- |
-| Request Count       | Understand API traffic volume               |
-| HTTP Status Codes   | Identify successful and failed requests     |
-| Validation Errors   | Investigate malformed requests              |
-| Latency Histograms  | Understand response-time behaviour          |
-| Correlation IDs     | Trace individual requests                   |
-| Structured Logs     | Investigate application events and failures |
-| Health Checks       | Verify service availability                 |
-
-These capabilities provide the foundation for understanding how an API behaves during normal operation and when errors occur.
+```text
+http://127.0.0.1:8000/docs
+```
 
 ---
 
-## 🧪 Testing & Quality Assurance
+## 🧪 Testing
 
-PulseTrace includes automated tests written using pytest and HTTPX.
+PulseTrace includes automated tests using pytest.
 
 Run the test suite:
 
@@ -242,86 +211,128 @@ Run the test suite:
 pytest -v
 ```
 
-### Test Coverage
+### Test coverage
 
-| Test Scenario     | What It Validates               |
-| ----------------- | ------------------------------- |
-| Health Check      | Application availability        |
-| Valid Request     | Successful request processing   |
-| HTTP 422 Handling | Validation-error behaviour      |
-| Correlation IDs   | Request traceability            |
-| Metrics           | Metrics collection and exposure |
+| Test Area | Purpose |
+|---|---|
+| Health checks | Verify service availability |
+| Valid requests | Validate normal API behaviour |
+| HTTP 422 handling | Check validation-error responses |
+| Correlation IDs | Verify request traceability |
+| Metrics | Validate metric collection and exposure |
 
-**Reported result: 4 passing pytest tests.**
+**Reported test result: 4 passing pytest tests.**
 
-The test suite focuses on important request-handling and observability behaviours rather than relying only on manual verification.
-
----
-
-## 🖥️ Screenshots & Demonstration
-
-The following screenshots can showcase the application once captured from a running instance.
-
-Recommended screenshots:
-
-| Screenshot        | What to demonstrate                          |
-| ----------------- | -------------------------------------------- |
-| API Documentation | FastAPI Swagger interface                    |
-| Health Check      | Successful health response                   |
-| Structured Logs   | JSON log output with correlation information |
-| Metrics Endpoint  | Exposed application metrics                  |
-
-Suggested asset structure:
+The test suite is located in:
 
 ```text
-assets/
-└── screenshots/
-    ├── swagger-docs.png
-    ├── health-check.png
-    ├── structured-logs.png
-    └── metrics-output.png
+tests/
 ```
 
-Add the screenshots to this README after saving them in the repository.
+The reported result reflects the existing project documentation; it has not been freshly rerun as part of this README update.
 
 ---
 
-## 💡 Engineering Concepts Demonstrated
+## 📊 Observability Capabilities
 
-PulseTrace demonstrates practical backend engineering concepts:
+PulseTrace focuses on making important API behaviours visible.
 
-- REST API development using FastAPI.
+| Capability | What It Helps Investigate |
+|---|---|
+| Request counts | API traffic and request volume |
+| HTTP status codes | Successful and failed requests |
+| Validation errors | Invalid or malformed requests |
+| Latency histograms | Request response-time behaviour |
+| Correlation IDs | Request-level troubleshooting |
+| Structured logs | Application events and failures |
+| Health checks | Service availability |
+
+### Why these metrics matter
+
+**Request volume**
+
+Understand how frequently an API is being accessed.
+
+**HTTP response statuses**
+
+Identify successful responses and application failures.
+
+**Validation errors**
+
+Investigate malformed or invalid requests.
+
+**Latency histograms**
+
+Understand response-time distribution and identify potential performance issues.
+
+**Correlation IDs**
+
+Trace an individual request through its associated diagnostic information.
+
+**Structured logs**
+
+Inspect application events in a consistent format.
+
+---
+
+## 🔍 Engineering Focus
+
+PulseTrace explores a practical backend engineering question:
+
+> When an API request fails, can we understand what happened without guessing?
+
+The project demonstrates several useful engineering concepts:
+
 - Request lifecycle instrumentation.
+- Middleware-oriented observability.
 - Structured application logging.
 - Request correlation and traceability.
-- HTTP error and validation handling.
-- Metrics collection and monitoring.
-- Automated API testing.
-- Debugging and observability fundamentals.
+- Metrics collection.
+- Health monitoring.
+- API validation and error handling.
+- Automated testing of operational behaviour.
 
-### Design Philosophy
-
-A reliable backend is not simply one that returns successful responses.
-
-It should also make failures understandable.
-
-PulseTrace explores how structured logs, request correlation, and metrics can provide the diagnostic context needed to investigate application behaviour.
+The objective is to make application behaviour observable, debugging reproducible and service health easier to understand.
 
 ---
 
-## 🔮 Future Roadmap
+## 📈 Potential Future Improvements
 
-Potential enhancements:
+The following are potential extensions, not claims about the current implementation.
 
 - [ ] Persistent storage for observability events.
-- [ ] Interactive metrics dashboard.
 - [ ] Distributed tracing across multiple services.
-- [ ] Configurable alerting for abnormal error rates.
-- [ ] Docker-based deployment.
-- [ ] Integration with Grafana and Prometheus.
-- [ ] Expanded integration and performance testing.
+- [ ] Dashboard-based visualization of latency and error trends.
+- [ ] Alerting for abnormal error rates.
+- [ ] Containerized deployment.
+- [ ] Integration with Grafana and Prometheus monitoring infrastructure.
+- [ ] Additional integration and load testing.
+- [ ] Configurable log-retention policies.
 
-These are planned extensions rather than features currently claimed as implemented.
+---
+
+## 📂 Repository Structure
+
+```text
+pulsetrace-ai-observability/
+│
+├── app/
+│   └── ...
+│
+├── tests/
+│   └── ...
+│
+├── .gitignore
+├── README.md
+└── requirements.txt
+```
+
+### Main directories
+
+| Directory | Responsibility |
+|---|---|
+| `app/` | FastAPI application and observability implementation |
+| `tests/` | Automated application tests |
 
 ---
 
@@ -331,20 +342,14 @@ These are planned extensions rather than features currently claimed as implement
 
 Python Backend Engineer | Applied AI Engineer
 
-Interested in backend systems, API engineering, applied AI, and reliable software development.
+Interested in backend engineering, API development, observability, intelligent automation and reliable software systems.
 
-\<p>
-&#x20; \<a href="[https://github.com/prinithlejose153-cmyk](https://github.com/prinithlejose153-cmyk)">
-&#x20;   \<img src="[https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-181717?style=for-the-badge\&logo=github\&logoColor=white)" />
-&#x20; \</a>
-&#x20; \<a href="[https://linkedin.com/in/lejose-prinith](https://linkedin.com/in/lejose-prinith)">
-&#x20;   \<img src="[https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge\&logo=linkedin\&logoColor=white)" />
-&#x20; \</a>
-&#x20; \<a href="mailto\:prinithlejose.153\@gmail.com">
-&#x20;   \<img src="[https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white](https://img.shields.io/badge/Email-EA4335?style=for-the-badge\&logo=gmail\&logoColor=white)" />
-&#x20; \</a>
-\</p>
+- **GitHub:** [prinithlejose153-cmyk](https://github.com/prinithlejose153-cmyk)
+- **LinkedIn:** [Lejose Prinith](https://linkedin.com/in/lejose-prinith)
+- **Email:** [prinithlejose.153@gmail.com](mailto:prinithlejose.153@gmail.com)
 
 ---
 
-\<p align="center">   \<b>Build observable systems. Debug with evidence. Engineer for reliability.\</b> \</p>
+<p align="center">
+  <strong>Build observable systems. Trace every request. Engineer for reliability.</strong>
+</p>
